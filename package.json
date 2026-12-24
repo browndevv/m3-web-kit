@@ -9,11 +9,11 @@
   "bugs": {
     "url": "https://github.com/browndevv/m3-web-kit/issues"
   },
-  "homepage": "https://github.com/browndevv/m3-web-kit#readme",
+  "homepage": "https://m3-web-kit.pages.dev/",
   "main": "./src/index.js",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run build:colors && npm run build:motion && npm run build:reference && vite build",
+    "build": "npm run build:colors && npm run build:motion && npm run build:reference && vite build && node scripts/build-site.mjs",
     "test": "playwright test",
     "test:update-screenshots": "playwright test test/screenshots.spec.js --project=chromium --update-snapshots",
     "prepack": "npm run build",

@@ -15,6 +15,7 @@ import {
   pageBySlug,
   pages,
 } from "./library.js";
+import { metadata } from "./metadata.js";
 import { previewMarkup } from "./previews.js";
 import { componentGuidance } from "./guidance.js";
 
@@ -240,6 +241,7 @@ function renderHome() {
         <p>Independent Material 3 and Expressive web components for building accessible interfaces.</p>
         <div class="row">
           <a class="m3e-button m3e-button--filled m3e-button--size-m" href="/get-started">Get started</a>
+          <a class="m3e-button m3e-button--outlined m3e-button--size-m" href="https://github.com/browndevv/m3-web-kit">GitHub</a>
         </div>
       </div>
       <div class="hero-shapes" aria-hidden="true" inert>
@@ -276,6 +278,13 @@ function renderGetStarted() {
     <p class="kicker">Get started</p>
     <h1>Installation</h1>
     <p class="lede">The package ships native ES modules and TypeScript declarations. Use an npm-aware bundler such as Vite. This library is independent of Google and is not an official Material implementation. It is not affiliated with or endorsed by Google.</p>
+    <h2>Try it in your browser</h2>
+    <div class="row">
+      <m3-button toggle>Favorite</m3-button>
+      <m3-button id="demo-save">Save</m3-button>
+      <m3-snackbar id="demo-notice" dismissible></m3-snackbar>
+    </div>
+    <p>Toggle Favorite or select Save to show a snackbar. <a href="/components">Explore all components</a></p>
     <h2>Install</h2>
     <pre><code>git clone https://github.com/browndevv/m3-web-kit.git
 cd m3-web-kit
@@ -317,6 +326,28 @@ function renderComponentsIndex() {
   </article>`;
 }
 
+function reportIssueLink(slug, family) {
+  const url = new URL("https://github.com/browndevv/m3-web-kit/issues/new");
+  url.searchParams.set("title", `[${family}] `);
+  url.searchParams.set("body", [
+    `Component: ${family}`,
+    `Page: ${metadata.get(`/components/${slug}`).canonical}`,
+    "",
+    "### Steps to reproduce",
+    "Which example and interaction did you try?",
+    "",
+    "### Expected behavior",
+    "",
+    "### Actual behavior",
+    "",
+    "### Environment",
+    "Browser and version, device, viewport, theme",
+    "",
+    "### Screenshot or recording (optional)",
+  ].join("\n"));
+  return `<a class="m3e-button m3e-button--outlined m3e-button--size-xs" href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer"><m3-icon name="bug_report" size="16"></m3-icon>Report an issue</a>`;
+}
+
 function renderComponent(slug) {
   const page = pageBySlug(slug);
   if (!page) return renderNotFound();
@@ -343,7 +374,7 @@ function renderComponent(slug) {
     <header class="component-heading" id="overview">
       <div><p class="kicker"><a href="/components">Components</a><m3-icon name="chevron_right" size="16"></m3-icon>${page.category || "Components"}</p>
       <h1>${page.family}</h1><p class="lede">${page.summary}</p>
-      <div class="meta">${page.spec ? `<a class="m3e-button m3e-button--tonal m3e-button--size-xs" href="${page.spec}" target="_blank" rel="noreferrer"><m3-icon name="open_in_new" size="16"></m3-icon>Material specification</a>` : ""}</div>
+      <div class="meta">${reportIssueLink(slug, page.family)}${page.spec ? `<a class="m3e-button m3e-button--tonal m3e-button--size-xs" href="${page.spec}" target="_blank" rel="noreferrer"><m3-icon name="open_in_new" size="16"></m3-icon>Material specification</a>` : ""}</div>
       </div>
       <div class="detail-thumbnail component-thumbnail" inert aria-hidden="true">${previewMarkup[slug] || ""}</div>
     </header>
@@ -600,18 +631,11 @@ function renderPage(path) {
   return renderNotFound();
 }
 
-function titleFor(path) {
-  if (path === "/") return "Material 3 Web Kit";
-  if (path === "/get-started") return "Installation · Material 3 Web Kit";
-  if (path === "/components") return "Components · Material 3 Web Kit";
-  if (path === "/reference") return "Reference · Material 3 Web Kit";
-  if (path === "/foundations") return "Foundations · Material 3 Web Kit";
-  if (path.startsWith("/foundations/"))
-    return `${path.split("/")[2]} · Material 3 Web Kit`;
-  const page = pageBySlug(path.replace("/components/", ""));
-  return page
-    ? `${page.family} · Material 3 Web Kit`
-    : "Not found · Material 3 Web Kit";
+function updateMetadata(path) {
+  const page = metadata.get(path);
+  document.title = page?.title ?? "Not found · Material 3 Web Kit";
+  document.querySelector('meta[name="description"]').content = page?.description ?? "Page not found.";
+  document.querySelector('link[rel="canonical"]').href = page?.canonical ?? "";
 }
 
 function renderShell(path) {
@@ -977,13 +1001,16 @@ function bindNav() {
 function route() {
   route.abort?.abort();
   const path = currentPath();
-  document.title = titleFor(path);
+  updateMetadata(path);
   renderShell(path);
   bindTheme();
   bindNav();
   fillCoverage();
   fillShapes();
   bindExamples();
+  document.getElementById("demo-save")?.addEventListener("click", () => {
+    document.getElementById("demo-notice").show("Changes saved");
+  });
   if (isCompactNav() ? !mobileNavOpen : !(openSection && openSection !== "home"))
     document.getElementById("nav")?.classList.remove("open");
   const anchor = location.hash

@@ -4,7 +4,7 @@ Material 3 and Material 3 Expressive Web Components for any framework, built wit
 
 The original `md-*` elements continue to expose their upstream APIs. The `m3-*` elements implement additional and Expressive patterns. The library is independent of Google and is not an official platform implementation. It is not affiliated with or endorsed by Google.
 
-[Component guide](docs/COMPONENTS.md) · [Known issues](MATERIAL3-COMPONENT-FINDINGS.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0 license](LICENSE)
+[Live examples](https://m3-web-kit.pages.dev/components) · [Report an issue](https://github.com/browndevv/m3-web-kit/issues/new) · [Component guide](docs/COMPONENTS.md) · [Known issues](MATERIAL3-COMPONENT-FINDINGS.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0 license](LICENSE)
 
 ## Installation
 

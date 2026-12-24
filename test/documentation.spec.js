@@ -46,6 +46,12 @@ test("each documentation route renders its preview and stays within a mobile vie
     const slug = entry.slug;
     if (!slug) continue;
     await page.goto("/components/" + slug);
+    const report = page.getByRole("link", { name: "Report an issue" });
+    const issue = new URL(await report.getAttribute("href"));
+    expect(issue.origin + issue.pathname).toBe("https://github.com/browndevv/m3-web-kit/issues/new");
+    expect(issue.searchParams.get("body")).toContain("https://m3-web-kit.pages.dev/components/" + slug);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://m3-web-kit.pages.dev/components/" + slug);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", entry.summary);
     if ((await page.locator(".example-stage").count()) === 0)
       failures.push(slug);
     const wide = await page.evaluate(
@@ -56,6 +62,14 @@ test("each documentation route renders its preview and stays within a mobile vie
   expect(failures).toEqual([]);
   expect(errors).toEqual([]);
   expect(overflow).toEqual([]);
+});
+
+test("the installation page has a working demo without a local install", async ({ page }) => {
+  await page.goto("/get-started");
+  await page.getByRole("button", { name: "Favorite", exact: true }).click();
+  await expect(page.locator("m3-button[toggle]")).toHaveAttribute("selected", "");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
 });
 
 test("mobile navigation filters pages and theme toggles using library components", async ({

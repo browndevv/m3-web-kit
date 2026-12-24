@@ -23,7 +23,9 @@ test("documentation routes have no serious accessibility violations", async ({
   test.setTimeout(180_000);
   const failures = [];
   for (const route of routes) {
-    await page.goto(route, { waitUntil: "networkidle" });
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("main h1")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     const results = await new AxeBuilder({ page })
       .exclude("m3-filled-text-field[disabled]")
       .exclude("m3-outlined-text-field[disabled]")
