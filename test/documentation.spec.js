@@ -1,0 +1,78 @@
+import { test, expect } from "@playwright/test";
+import { allLibraryPages } from "../docs/library.js";
+
+test("the component index renders every family with a live visual and accessible link", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/components");
+  const cards = page.locator(".component-card");
+  await expect(cards).toHaveCount(43);
+  const empty = await cards.evaluateAll((items) =>
+    items
+      .filter(
+        (card) => !card.querySelector(".component-thumbnail")?.children.length,
+      )
+      .map((card) => card.dataset.component),
+  );
+  expect(empty).toEqual([]);
+  await page.getByRole("link", { name: "Buttons", exact: true }).last().click();
+  await expect(page).toHaveURL(/\/components\/buttons$/);
+  await expect(page.locator("h1")).toHaveText("Buttons");
+  const colorExample = page.locator("#variant-0");
+  await expect(colorExample.locator("pre")).toBeHidden();
+  await colorExample
+    .getByRole("button", { name: "Toggle code for Color configurations" })
+    .click();
+  await expect(colorExample.locator("pre")).toBeVisible();
+  await colorExample
+    .getByRole("button", { name: "Toggle code for Color configurations" })
+    .click();
+  await expect(colorExample.locator("pre")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("each documentation route renders its preview and stays within a mobile viewport", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const errors = [];
+  const overflow = [];
+  const failures = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const entry of allLibraryPages()) {
+    const slug = entry.slug;
+    if (!slug) continue;
+    await page.goto("/components/" + slug);
+    if ((await page.locator(".example-stage").count()) === 0)
+      failures.push(slug);
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth + 1,
+    );
+    if (wide) overflow.push(slug);
+  }
+  expect(failures).toEqual([]);
+  expect(errors).toEqual([]);
+  expect(overflow).toEqual([]);
+});
+
+test("mobile navigation filters pages and theme toggles using library components", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open documentation" }).click();
+  await expect(page.locator("#nav")).toHaveClass(/open/);
+  await page.locator("#nav-search input").fill("Carousel");
+  await expect(page.locator("#nav-links a")).toHaveCount(1);
+  await page
+    .locator("#nav-links")
+    .getByRole("link", { name: "Carousel" })
+    .click();
+  await expect(page).toHaveURL(/\/components\/carousel$/);
+  await page.locator("#theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-m3-theme", "dark");
+  await expect(page.locator("#nav")).not.toHaveClass(/open/);
+});

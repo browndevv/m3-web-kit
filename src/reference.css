@@ -1,0 +1,73 @@
+@layer m3e.tokens, m3e.base, m3e.components;
+@import "@kyralabs/m3e-tokens/fonts.css";
+@import "@kyralabs/m3e-tokens/tokens.css";
+@import "@kyralabs/m3e-tokens/theme.css";
+@import "@kyralabs/m3e-tokens/material-symbols.css";
+@import "@kyralabs/m3e-css/index.css";
+/* Material Web distinguishes tick visibility from its numeric input step. */
+.m3e-slider[data-m3-hide-ticks] .m3e-slider__ticks {
+  visibility: hidden;
+}
+
+/* The clock face contains absolute labels. Keep the state-layer positioning
+   from changing their layout when all component styles are loaded together. */
+.m3e-time-picker__label {
+  position: absolute;
+}
+
+/* The compatibility slider is a sized custom element. Preserve the declared
+   host width instead of flattening the element into its containing layout. */
+m3-slider {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+m3-slider[orientation="vertical"],
+m3-slider[vertical] {
+  inline-size: max-content;
+}
+m3-slider[data-m3-hidden],
+m3-slider[hidden] {
+  display: none;
+}
+
+/* Kit Hovered slider handles show an 8% state layer on the handle. */
+m3-slider .m3e-slider__handle,
+m3e-slider .m3e-slider__handle {
+  overflow: hidden;
+}
+m3-slider .m3e-slider:not(:has(.m3e-slider__input:disabled))
+  .m3e-slider__thumb:hover
+  .m3e-slider__handle::after,
+m3e-slider
+  .m3e-slider:not(:has(.m3e-slider__input:disabled))
+  .m3e-slider__thumb:hover
+  .m3e-slider__handle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 8%);
+  pointer-events: none;
+}
+m3-slider
+  .m3e-slider__thumb:has(> .m3e-slider__input:focus-visible)
+  .m3e-slider__handle::after,
+m3e-slider
+  .m3e-slider__thumb:has(> .m3e-slider__input:focus-visible)
+  .m3e-slider__handle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 10%);
+  pointer-events: none;
+}
+
+
+/* The Android toolbar lays out a 48dp interactive slot per standard icon button,
+   while retaining its 40dp visual container. */
+.m3e-floating-toolbar__bar m3-icon-button {
+  min-inline-size: 48px;
+  justify-content: center;
+}

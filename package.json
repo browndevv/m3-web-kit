@@ -1,0 +1,149 @@
+{
+  "name": "m3-web-kit",
+  "version": "0.8.0",
+  "description": "Material 3 and Material 3 Expressive web components, themes, shapes and motion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/browndevv/m3-web-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/browndevv/m3-web-kit/issues"
+  },
+  "homepage": "https://github.com/browndevv/m3-web-kit#readme",
+  "main": "./src/index.js",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run build:colors && npm run build:motion && npm run build:reference && vite build",
+    "test": "playwright test",
+    "test:update-screenshots": "playwright test test/screenshots.spec.js --project=chromium --update-snapshots",
+    "prepack": "npm run build",
+    "build:colors": "node scripts/build-colors.js",
+    "build:motion": "node scripts/build-motion.js",
+    "build:reference": "node scripts/build-reference-styles.js",
+    "audit:native": "node scripts/native-pixel-audit.mjs"
+  },
+  "keywords": [
+    "material-design",
+    "material-3",
+    "web-components",
+    "lit",
+    "design-system"
+  ],
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/roboto": "5.3.1",
+    "@kyralabs/m3e-css": "1.8.0",
+    "@kyralabs/m3e-elements": "1.8.0",
+    "@kyralabs/m3e-motion": "1.8.0",
+    "@kyralabs/m3e-tokens": "1.8.0",
+    "@material/web": "2.5.0",
+    "lit": "^3.3.3",
+    "material-shapes-ts": "^0.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@material/material-color-utilities": "^0.4.0",
+    "@playwright/test": "^1.66.1",
+    "axe-core": "^4.14.1",
+    "rolldown": "^1.5.1",
+    "vite": "^8.4.5"
+  },
+  "types": "./src/index.d.ts",
+  "license": "Apache-2.0",
+  "browserslist": [
+    "Chrome >= 120",
+    "Edge >= 120",
+    "Firefox >= 119",
+    "Safari >= 16.4"
+  ],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./material": {
+      "types": "./src/material.d.ts",
+      "import": "./src/material.js"
+    },
+    "./labs": {
+      "types": "./src/labs.d.ts",
+      "import": "./src/labs.js"
+    },
+    "./navigation": {
+      "types": "./src/navigation.d.ts",
+      "import": "./src/navigation.js"
+    },
+    "./feedback": {
+      "types": "./src/feedback.d.ts",
+      "import": "./src/feedback.js"
+    },
+    "./input": {
+      "types": "./src/input.d.ts",
+      "import": "./src/input.js"
+    },
+    "./containment": {
+      "types": "./src/containment.d.ts",
+      "import": "./src/containment.js"
+    },
+    "./theme.css": "./src/theme.css",
+    "./expressive": {
+      "types": "./src/expressive.d.ts",
+      "import": "./src/expressive.js"
+    },
+    "./actions": {
+      "types": "./src/actions.d.ts",
+      "import": "./src/actions.js"
+    },
+    "./progress": {
+      "types": "./src/progress.d.ts",
+      "import": "./src/progress.js"
+    },
+    "./sheets": {
+      "types": "./src/sheets.d.ts",
+      "import": "./src/sheets.js"
+    },
+    "./fields": {
+      "types": "./src/fields.d.ts",
+      "import": "./src/fields.js"
+    },
+    "./updated": {
+      "types": "./src/updated.d.ts",
+      "import": "./src/updated.js"
+    },
+    "./design": {
+      "types": "./src/design.d.ts",
+      "import": "./src/design.js"
+    },
+    "./catalog": {
+      "types": "./src/catalog.d.ts",
+      "import": "./src/catalog.js"
+    },
+    "./layout": {
+      "types": "./src/layout.d.ts",
+      "import": "./src/layout.js"
+    },
+    "./icon": {
+      "types": "./src/icon.d.ts",
+      "import": "./src/icon.js"
+    },
+    "./reference": {
+      "types": "./src/reference.d.ts",
+      "import": "./src/reference.js"
+    },
+    "./reference.css": "./src/reference.css",
+    "./selection": {
+      "types": "./src/selection.d.ts",
+      "import": "./src/selection.js"
+    },
+    "./kit": {
+      "types": "./src/kit.d.ts",
+      "import": "./src/kit.js"
+    }
+  },
+  "sideEffects": true
+}

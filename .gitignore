@@ -1,0 +1,21 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.tgz
+
+# Local design sources and research
+/design/
+*.fig
+.tmp-*
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.tsbuildinfo
+coverage/
+.vite/
