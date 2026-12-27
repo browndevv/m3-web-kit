@@ -310,6 +310,8 @@ export class M3List extends MdList {
   selection: "none" | "single" | "multiple";
   segmented: boolean;
   draggable: boolean;
+  readonly listItems: M3ListItem[];
+  moveItem(item: M3ListItem, direction: -1 | 1): boolean;
 }
 export class M3ListItem extends MdListItem {
   expandable: boolean;
@@ -325,6 +327,8 @@ export class M3ListItem extends MdListItem {
   value: string;
 }
 export class M3Menu extends MdMenu {
+  contextTarget: HTMLElement | null;
+  bindContext(target: HTMLElement, button?: HTMLElement): () => void;
   showAt(x: number, y: number): void;
 }
 export class M3MenuItem extends MdMenuItem {
@@ -373,7 +377,15 @@ export class M3Badge extends LitElement {
   value: string;
 }
 export class M3NavigationTab extends MdNavigationTab {}
-export class M3AdaptiveLayout extends LitElement {}
+export class M3AdaptiveLayout extends LitElement {
+  pane?: "main" | "support";
+  readonly expanded: boolean;
+  showMain(): void;
+  showSupport(): void;
+}
+export class M3TabPanels extends HTMLElement {
+  sync(): void;
+}
 export class M3ChipGroup extends LitElement {
   layout: "scroll" | "wrap";
   type: "filter" | "input";
@@ -435,6 +447,7 @@ export type MotionPreset = Record<
   Record<"spatial" | "effects", [number, number]>
 >;
 export const motionSchemes: Record<"expressive" | "standard", MotionPreset>;
+export function desktopMotion(size: number, distance: number): { duration: number; easing: string };
 export function spring(
   stiffness?: number,
   damping?: number,
@@ -491,6 +504,7 @@ declare global {
     "m3-divider": M3Divider;
     "m3-badge": M3Badge;
     "m3-adaptive-layout": M3AdaptiveLayout;
+    "m3-tab-panels": M3TabPanels;
     "m3-button-group": M3ButtonGroup;
     "m3-fab-menu": M3FabMenu;
     "m3-loading-indicator": M3LoadingIndicator;

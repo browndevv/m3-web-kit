@@ -145,6 +145,16 @@ export function spring(stiffness = 380, damping = 0.8) {
   const response = (progress) => springValue(spec, progress * duration, 0, 1);
   return { duration, easing, response };
 }
+/** Desktop motion heuristic. Size and travel are measured in CSS pixels. */
+export function desktopMotion(size, distance) {
+  const scale = Math.max(0, size) + Math.abs(distance);
+  const speed = scale < 240 ? "fast" : scale < 720 ? "default" : "slow";
+  const { duration, easing } = spring(...motionSchemes.expressive[speed].spatial);
+  return {
+    duration: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : duration,
+    easing,
+  };
+}
 let nextClip = 0;
 const hexagon = RoundedPolygon.createFromNumVertices(6);
 const kitShapeNames = MaterialShapes.names.map((name) =>

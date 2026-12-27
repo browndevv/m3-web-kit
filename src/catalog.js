@@ -180,7 +180,7 @@ export const componentCatalog = Object.freeze(
     {
       family: "Tabs",
       slug: "tabs",
-      elements: ["md-tabs", "md-primary-tab", "md-secondary-tab"],
+      elements: ["m3-tab-panels", "md-tabs", "md-primary-tab", "md-secondary-tab"],
     },
     {
       family: "Text fields",

@@ -5,6 +5,7 @@ const overview = [
   ["/", "Material 3 Web Kit", "Explore independent Material 3 Expressive web components with live examples, themes and TypeScript APIs."],
   ["/get-started", "Installation", "Try a live button and snackbar, then install Material 3 Web Kit and import its components and theme."],
   ["/components", "Components", "Browse interactive Material 3 component examples, variants, accessibility guidance and API references."],
+  ["/inbox", "Inbox demo", "Try adaptive panes, keyboard and touch controls, context menus and drag reordering in a Material 3 inbox."],
   ["/reference", "Reference", "Find custom element names, properties and CSS contracts for Material 3 Web Kit."],
   ["/foundations", "Foundations", "Explore color, typography, shape, motion, icons and adaptive layouts in Material 3 Web Kit."],
   ["/foundations/color", "Color", "Generate a Material color scheme and compare light and dark themes."],

@@ -10,6 +10,7 @@ export {
   shapePath,
   morphShapePath,
   motionSchemes,
+  desktopMotion,
   spring,
   createTheme,
   applyTheme,

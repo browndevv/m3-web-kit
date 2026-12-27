@@ -5,6 +5,7 @@ import { allLibraryPages } from "../docs/library.js";
 const routes = [
   "/",
   "/get-started",
+  "/inbox",
   "/components",
   "/reference",
   "/foundations",

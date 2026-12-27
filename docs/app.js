@@ -1,4 +1,5 @@
 import "../src/index.js";
+import { renderInbox, bindInbox } from "./inbox.js";
 import "../src/theme.css";
 import {
   applyTheme,
@@ -31,6 +32,7 @@ const foundationLinks = [
 ];
 const getStartedLinks = [
   ["/get-started", "Installation"],
+  ["/inbox", "Inbox demo"],
   ["/reference", "Element reference"],
 ];
 let openSection = null;
@@ -77,7 +79,7 @@ function navLink(href, label) {
 
 function sectionFor(path) {
   if (path === "/") return "home";
-  if (path === "/get-started" || path === "/reference") return "get-started";
+  if (path === "/inbox" || path === "/get-started" || path === "/reference") return "get-started";
   if (path.startsWith("/foundations")) return "foundations";
   if (path.startsWith("/components")) return "components";
   return "home";
@@ -251,7 +253,7 @@ function renderHome() {
         <div class="hero-tile photo-tile photo-coast"><m3-fab variant="tertiary-container"><m3-icon name="add"></m3-icon></m3-fab></div>
       </div>
     </section>
-    <h2>Start here</h2>
+    <div class="section-title"><h2>Start here</h2><a class="m3e-button m3e-button--text" href="/inbox">Try the inbox demo <m3-icon name="arrow_forward"></m3-icon></a></div>
     <div class="start-grid">${starts.map(([href, title, description, icon]) => `<article class="m3e-card m3e-card--interactive start-card"><m3-icon name="${icon}" size="28"></m3-icon><a class="m3e-card__action" href="${href}">${title}</a><p>${description}</p></article>`).join("")}</div>
     <div class="section-title"><h2>Explore components</h2><a class="m3e-button m3e-button--text" href="/components">View all <m3-icon name="arrow_forward"></m3-icon></a></div>
     <div class="component-grid">${["buttons", "carousel", "text-fields", "navigation-rail", "sliders", "toolbars"].map((slug) => componentCard(slug, pages[slug])).join("")}</div>
@@ -552,6 +554,7 @@ function renderMotion() {
     </section>
     <pre><code>import { spring, motionSchemes } from "m3-web-kit/design";
 const motion = spring(380, 0.8);</code></pre>
+    <a href="/inbox">Compare short and long movements in the inbox Controls tab</a>
     <p class="note">Use the generated CSS variables for duration and easing in component styles. Honor <code>prefers-reduced-motion</code> for non-essential animation.</p>
   </article>`;
 }
@@ -564,6 +567,7 @@ function renderLayout() {
   return `<article class="page">
     <p class="kicker">Foundations</p>
     <h1>Layout</h1>
+    <a href="/inbox">Try the adaptive inbox demo</a>
     <p class="lede"><code>m3-adaptive-layout</code> switches from a bottom navigation bar to a rail at 600px and reveals a supporting pane at 840px.</p>
     <div class="layout-preview-grid">
       ${[
@@ -616,6 +620,7 @@ function renderNotFound() {
 
 function renderPage(path) {
   if (path === "/") return renderHome();
+  if (path === "/inbox") return renderInbox();
   if (path === "/get-started") return renderGetStarted();
   if (path === "/components") return renderComponentsIndex();
   if (path === "/reference") return renderReference();
@@ -1008,6 +1013,7 @@ function route() {
   fillCoverage();
   fillShapes();
   bindExamples();
+  bindInbox();
   document.getElementById("demo-save")?.addEventListener("click", () => {
     document.getElementById("demo-notice").show("Changes saved");
   });
@@ -1093,6 +1099,13 @@ document.addEventListener("click", (event) => {
 window.addEventListener("popstate", route);
 window.matchMedia("(max-width: 960px)").addEventListener("change", () => {
   if (!isCompactNav()) mobileNavOpen = false;
+  if (currentPath() === "/inbox") {
+    const frame = document.querySelector(".site-frame");
+    frame.classList.remove("mobile-nav-open");
+    frame.classList.toggle("list-open", !isCompactNav() && Boolean(openSection));
+    document.getElementById("nav").classList.toggle("open", !isCompactNav() && Boolean(openSection));
+    return;
+  }
   route();
 });
 route();

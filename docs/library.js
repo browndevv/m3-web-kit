@@ -1125,7 +1125,7 @@ export const pages = {
     api: [
       ["selection", "none | single | multiple", "List selection mode."],
       ["segmented", "boolean", "Uses the Expressive segmented treatment."],
-      ["draggable", "boolean", "Enables drag-and-drop reordering."],
+      ["draggable", "boolean", "Reorder by dragging or pressing Alt+Up or Alt+Down."],
       ["selected", "boolean", "Item selected state."],
       ["dragged", "boolean", "Dragged item state with 76dp height and 16% layer."],
       ["swipeable", "boolean", "Enables swipe-to-reveal actions."],
@@ -1134,7 +1134,11 @@ export const pages = {
       ["alignment", "middle | top", "80dp middle or 100dp top-aligned item."],
       ["value", "string", "Item value reported in change events."],
     ],
-    events: [["change", "Fired with detail.values after selection changes."]],
+    methods: [["moveItem(item, direction)", "Move a row by −1 or 1. Returns false at a boundary."]],
+    events: [
+      ["change", "Fired with detail.values after selection changes."],
+      ["reorder", "Reports the item, from and to indices, and ordered values."],
+    ],
   },
   menus: {
     family: "Menus",
@@ -1201,7 +1205,10 @@ export const pages = {
       ["active", "boolean", "Menu item Active state with an 8% layer."],
       ["selected", "boolean", "Selected menu item."],
     ],
-    methods: [["showAt(x, y)", "Opens the menu at viewport coordinates."]],
+    methods: [
+      ["showAt(x, y)", "Opens the menu at viewport coordinates."],
+      ["bindContext(target, button)", "Connects secondary click, long press, Shift+F10 and an optional overflow button. Returns a cleanup function."],
+    ],
   },
   "side-sheets": {
     family: "Side sheets",
@@ -1654,7 +1661,7 @@ export const pages = {
     category: "Navigation",
     summary: "Tabs organize content across related screens or views.",
     spec: spec("tabs"),
-    elements: ["md-tabs", "md-primary-tab", "md-secondary-tab"],
+    elements: ["m3-tab-panels", "md-tabs", "md-primary-tab", "md-secondary-tab"],
     examples: [
       {
         title: "Primary and secondary",
@@ -1670,10 +1677,14 @@ export const pages = {
 </div>`,
       },
     ],
-    usage: `<md-tabs>
-  <md-primary-tab>Overview</md-primary-tab>
-  <md-primary-tab>Details</md-primary-tab>
-</md-tabs>`,
+    usage: `<m3-tab-panels>
+  <md-tabs aria-label="Project">
+    <md-primary-tab active>Overview</md-primary-tab>
+    <md-primary-tab>Details</md-primary-tab>
+  </md-tabs>
+  <section>Project summary</section>
+  <section>Project details</section>
+</m3-tab-panels>`,
     api: [
       ["active", "boolean", "Marks the current tab."],
       ["inline-icon", "boolean", "Places the icon beside the label."],

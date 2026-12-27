@@ -105,7 +105,7 @@ The exported `componentCatalog` lists the families, specification slugs, and reg
 | [Sliders](https://m3.material.io/components/sliders)                                | `m3-slider`, `md-slider`                                                                                                  |
 | [Snackbar](https://m3.material.io/components/snackbar)                              | `m3-snackbar`                                                                                                             |
 | [Switches](https://m3.material.io/components/switch)                                | `md-switch`                                                                                                               |
-| [Tabs](https://m3.material.io/components/tabs)                                      | `md-tabs`, `md-primary-tab`, `md-secondary-tab`                                                                           |
+| [Tabs](https://m3.material.io/components/tabs)                                      | `m3-tab-panels`, `md-tabs`, `md-primary-tab`, `md-secondary-tab`                                                                           |
 | [Text fields](https://m3.material.io/components/text-fields)                        | `m3-filled-text-field`, `m3-outlined-text-field`, `m3-text-field-group`, `md-filled-text-field`, `md-outlined-text-field` |
 | [Toolbars](https://m3.material.io/components/toolbars)                              | `m3-toolbar`, `m3-bottom-app-bar`                                                                                         |
 | [Tooltips](https://m3.material.io/components/tooltips)                              | `m3-tooltip`                                                                                                              |
@@ -226,6 +226,16 @@ The optional `m3-adaptive-layout` scaffold (`m3-web-kit/layout`) accepts a `head
 ### Expanded showcases in 0.5.0
 
 The documentation uses larger preview cards and full-width interactive example stages. Component pages include labelled interaction states, sticky section navigation, and a component visual beside specification tokens. The library adds optional overflow to button groups and toolbars, collapsible extended FABs, detached side sheets, multi-aspect uncontained carousels with Show all, locale-aware calendars, and expandable or swipe-reveal list items. The [specification audit](../MATERIAL3-SPEC-AUDIT.md) records the verified behaviors and remaining independent comparisons.
+
+### Desktop and adaptive interactions
+
+Try the [inbox demo](https://m3-web-kit.pages.dev/inbox) and open its Controls tab for the shortcuts and motion samples.
+
+- Set `draggable` on `m3-list` to enable drag reordering and Alt+Up or Alt+Down. For touch controls, call `list.moveItem(row, -1)` or `list.moveItem(row, 1)`. The method returns a boolean. The `reorder` event includes the moved item, zero-based `from` and `to` positions, and ordered `values`. With `selection="multiple"`, Shift-click selects a range, Ctrl-click or Command-click toggles a row, and Ctrl+A or Command+A selects all enabled rows.
+- Call `const dispose = menu.bindContext(row, overflowButton)` on an `m3-menu`. The button is optional. Right-click, long press, Shift+F10 and the Menu key open the menu. Read `menu.contextTarget` to identify the row. Call `dispose()` when removing the target.
+- Set `pane="main"` on `m3-adaptive-layout` to opt into container-based layout. Put details in the `support` slot. Call `showSupport()` to open the detail and `showMain()` to return. At 840 CSS pixels both panes are visible. Set `--m3-layout-height` for independently scrolling panes.
+- Wrap `md-tabs` followed by one panel per tab in `m3-tab-panels`. The wrapper connects the tabs to their panels by order and hides inactive content. Use the upstream `auto-activate` attribute to switch on arrow navigation.
+- `desktopMotion(size, distance)` returns `duration` and `easing` for Web Animations. The kit chooses fast, default or slow expressive spatial springs when size plus absolute travel crosses 240 and 720 CSS pixels. Reduced motion sets duration to zero.
 
 ### FAB transformations and motion in 0.6.0
 

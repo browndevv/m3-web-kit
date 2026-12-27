@@ -35,6 +35,19 @@ export class M3List extends MdList {
       :host {
         --md-list-container-color: transparent;
       }
+      .announcement {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      ::slotted([data-drop-before]) {
+        box-shadow: inset 0 3px var(--md-sys-color-primary, #6750a4);
+      }
+      ::slotted([data-drop-after]) {
+        box-shadow: inset 0 -3px var(--md-sys-color-primary, #6750a4);
+      }
       :host([segmented]) {
         border-radius: 16px;
         overflow: hidden;
@@ -57,47 +70,106 @@ export class M3List extends MdList {
     this.segmented = false;
     this.draggable = false;
     this.addEventListener("click", (event) => this.selectItem(event));
+    this.addEventListener("keydown", (event) => this.handleShortcut(event), { capture: true });
+    this.addEventListener("dragleave", (event) => {
+      if (!this.contains(event.relatedTarget)) this.clearDropTarget();
+    });
     this.addEventListener("dragstart", (event) => this.startDrag(event));
     this.addEventListener("dragover", (event) => this.allowDrop(event));
     this.addEventListener("drop", (event) => this.dropItem(event));
     this.addEventListener("dragend", () => this.endDrag());
   }
+  render() {
+    return html`${super.render()}<span class="announcement" role="status"></span>`;
+  }
+  get listItems() {
+    return [...this.children].filter(item => item instanceof M3ListItem);
+  }
+  handleShortcut(event) {
+    if (event.defaultPrevented || event.isComposing) return;
+    const item = event.target.closest?.("m3-list-item");
+    if (!item || item.parentElement !== this || item.disabled) return;
+    if (event.composedPath().some(node => node !== item &&
+      node.matches?.("input, textarea, [contenteditable], m3-icon-button, md-checkbox"))) return;
+    if (this.selection === "multiple" && (event.ctrlKey || event.metaKey) &&
+        !event.altKey && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      for (const entry of this.listItems) if (!entry.disabled) entry.selected = true;
+      this.emitSelection();
+    } else if (this.draggable && event.altKey && !event.ctrlKey && !event.metaKey &&
+        ["ArrowUp", "ArrowDown"].includes(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.moveItem(item, event.key === "ArrowUp" ? -1 : 1);
+    }
+  }
+  moveItem(item, direction) {
+    const items = this.listItems;
+    const from = items.indexOf(item);
+    const to = from + direction;
+    if (!this.draggable || from < 0 || item.disabled || ![1, -1].includes(direction) ||
+        !items[to] || items[to].disabled) return false;
+    this.reorderItem(item, items[to]);
+    return true;
+  }
+  reorderItem(item, target) {
+    const items = this.listItems;
+    const from = items.indexOf(item);
+    const to = items.indexOf(target);
+    if (from < 0 || to < 0 || from === to || target.disabled) return;
+    if (from < to) target.after(item);
+    else target.before(item);
+    item.focus();
+    const label = item.querySelector('[slot="headline"]')?.textContent.trim() || item.value;
+    this.renderRoot.querySelector(".announcement").textContent =
+      `${label} moved to position ${to + 1} of ${items.length}`;
+    emit(this, "reorder", {
+      from, to, item,
+      values: this.listItems.map(entry => entry.value || entry.textContent.trim()),
+    });
+  }
   startDrag(event) {
     if (!this.draggable) return;
     const item = event.target.closest?.("m3-list-item");
-    if (!item) return;
+    if (!item || item.disabled || item.parentElement !== this) return;
     this.dragItem = item;
     item.dragged = true;
     event.dataTransfer?.setData("text/plain", item.value || item.textContent.trim());
   }
   allowDrop(event) {
     if (!this.draggable || !this.dragItem) return;
+    const target = event.target.closest?.("m3-list-item");
+    if (!target || target.parentElement !== this || target.disabled || target === this.dragItem) {
+      this.clearDropTarget();
+      return;
+    }
     event.preventDefault();
+    if (this.dropTarget === target) return;
+    this.clearDropTarget();
+    this.dropTarget = target;
+    const after = this.listItems.indexOf(this.dragItem) < this.listItems.indexOf(target);
+    target.setAttribute(after ? "data-drop-after" : "data-drop-before", "");
+  }
+  clearDropTarget() {
+    this.dropTarget?.removeAttribute("data-drop-before");
+    this.dropTarget?.removeAttribute("data-drop-after");
+    this.dropTarget = null;
   }
   dropItem(event) {
     if (!this.draggable || !this.dragItem) return;
     event.preventDefault();
     const target = event.target.closest?.("m3-list-item");
-    if (target && target !== this.dragItem) {
-      const items = [...this.children];
-      const from = items.indexOf(this.dragItem);
-      const to = items.indexOf(target);
-      if (from < to) target.after(this.dragItem);
-      else target.before(this.dragItem);
-      emit(this, "reorder", {
-        values: [...this.children].map(
-          (item) => item.value || item.textContent.trim(),
-        ),
-      });
-    }
+    if (target) this.reorderItem(this.dragItem, target);
     this.endDrag();
   }
   endDrag() {
+    this.clearDropTarget();
     if (this.dragItem) this.dragItem.dragged = false;
     this.dragItem = null;
   }
   updated(changed) {
     super.updated?.(changed);
+    if (changed.has("draggable")) for (const item of this.listItems) item.syncDraggable();
     if (this.getAttribute("role") === "listbox") this.removeAttribute("role");
     if (this.hasAttribute("aria-multiselectable"))
       this.removeAttribute("aria-multiselectable");
@@ -131,12 +203,26 @@ export class M3List extends MdList {
         )
     )
       return;
-    const selected = !target.selected;
-    if (this.selection === "single")
-      for (const item of items) item.selected = false;
-    target.selected = selected;
+    const anchor = items.indexOf(this.selectionAnchor);
+    if (this.selection === "multiple" && event.shiftKey && anchor >= 0) {
+      const index = items.indexOf(target);
+      const range = items.slice(Math.min(anchor, index), Math.max(anchor, index) + 1);
+      for (const item of items) {
+        if (!item.disabled) item.selected = range.includes(item) ||
+          ((event.metaKey || event.ctrlKey) && item.selected);
+      }
+    } else {
+      const selected = !target.selected;
+      if (this.selection === "single")
+        for (const item of items) item.selected = false;
+      target.selected = selected;
+      this.selectionAnchor = target;
+    }
+    this.emitSelection();
+  }
+  emitSelection() {
     emit(this, "change", {
-      values: items
+      values: this.listItems
         .filter((item) => item.selected)
         .map((item) => item.value || item.textContent.trim()),
     });
@@ -185,6 +271,7 @@ export class M3ListItem extends MdListItem {
         border-radius: 16px;
       }
       :host([dragged]) {
+        opacity: 0.84;
         min-height: 76px;
         --md-list-item-one-line-container-height: 76px;
         background: var(--md-sys-color-surface-container, #f3edf7);
@@ -285,7 +372,7 @@ export class M3ListItem extends MdListItem {
         padding-inline: 4px;
       }
       @media (prefers-reduced-motion: reduce) {
-        .row-content,
+        :host, .row-content,
         .expand-panel {
           transition: none;
         }
@@ -313,9 +400,15 @@ export class M3ListItem extends MdListItem {
     this.syncOptionRole();
     this.syncDraggable();
   }
+  focus(options) {
+    this.renderRoot?.querySelector("#item")?.focus(options);
+  }
   syncDraggable() {
     const list = this.parentElement;
-    this.draggable = Boolean(list?.draggable);
+    this.draggable = Boolean(list?.draggable && !this.disabled);
+    const control = this.renderRoot?.querySelector("#item");
+    if (this.draggable) control?.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
+    else control?.removeAttribute("aria-keyshortcuts");
   }
   toggleExpanded() {
     this.expanded = !this.expanded;
@@ -487,6 +580,7 @@ export class M3ListItem extends MdListItem {
   }
 }
 register("m3-list-item", M3ListItem);
+let nextMenuId = 0;
 export class M3Menu extends MdMenu {
   static properties = {
     ...MdMenu.properties,
@@ -495,7 +589,16 @@ export class M3Menu extends MdMenu {
   constructor() {
     super();
     this.vibrant = false;
-    this.addEventListener("closed", () => this.removeContextAnchor());
+    this.contextBindings = new Set();
+    this.contextTarget = null;
+    this.addEventListener("closing", () => { this.closing = true; });
+    this.addEventListener("closed", () => {
+      this.closing = false;
+      this.removeContextAnchor();
+      const pending = this.pendingContext;
+      this.pendingContext = null;
+      if (pending && this.isConnected) queueMicrotask(() => this.showAt(...pending));
+    });
     this.addEventListener("slotchange", () => this.flattenGroups());
   }
   connectedCallback() {
@@ -513,7 +616,81 @@ export class M3Menu extends MdMenu {
       if (items.length) group.after(...items);
     }
   }
+  /** Bind a context target and an optional overflow button. Returns a disposer. */
+  bindContext(target, button) {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const trigger = button || target;
+    if (!this.id) this.id = "m3-menu-" + ++nextMenuId;
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-controls", this.id);
+    const sync = () => trigger.setAttribute("aria-expanded", String(this.open && this.contextTarget === target));
+    sync();
+    this.addEventListener("opening", sync, { signal });
+    this.addEventListener("closed", sync, { signal });
+    const open = (source, point) => {
+      if (target.disabled || source.disabled) return;
+      this.contextTarget = target;
+      source.focus({ preventScroll: true });
+      const rect = source.getBoundingClientRect();
+      this.showAt(point?.clientX ?? rect.left, point?.clientY ?? rect.bottom);
+    };
+    let timer;
+    let start;
+    let held = false;
+    const cancel = () => clearTimeout(timer);
+    target.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      cancel();
+      if (!held) open(target, event.clientX || event.clientY ? event : null);
+    }, { signal });
+    target.addEventListener("keydown", event => {
+      if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+      event.preventDefault();
+      open(event.composedPath().includes(button) ? button : target);
+    }, { signal });
+    target.addEventListener("pointerdown", event => {
+      cancel();
+      held = false;
+      if (event.pointerType !== "touch" || event.composedPath().includes(button)) return;
+      start = event;
+      timer = setTimeout(() => {
+        held = true;
+        open(target, start);
+      }, 500);
+    }, { signal });
+    target.addEventListener("pointermove", event => {
+      if (start && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 10) cancel();
+    }, { signal });
+    for (const type of ["pointerup", "pointercancel", "pointerleave"])
+      target.addEventListener(type, cancel, { signal });
+    target.addEventListener("touchend", event => {
+      if (held && event.cancelable) event.preventDefault();
+    }, { signal, passive: false });
+    target.addEventListener("click", event => {
+      if (!held || !event.detail) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      held = false;
+    }, { signal, capture: true });
+    button?.addEventListener("click", event => {
+      event.stopPropagation();
+      open(button);
+    }, { signal });
+    signal.addEventListener("abort", () => {
+      cancel();
+      for (const name of ["aria-haspopup", "aria-controls", "aria-expanded"])
+        trigger.removeAttribute(name);
+      this.contextBindings.delete(controller);
+    });
+    this.contextBindings.add(controller);
+    return () => controller.abort();
+  }
   showAt(x, y) {
+    if (this.closing) {
+      this.pendingContext = [x, y];
+      return;
+    }
     this.removeContextAnchor();
     const anchor = this.ownerDocument.createElement("span");
     Object.assign(anchor.style, {
@@ -541,6 +718,10 @@ export class M3Menu extends MdMenu {
   }
   disconnectedCallback() {
     this.removeContextAnchor();
+    for (const binding of this.contextBindings) binding.abort();
+    this.contextTarget = null;
+    this.pendingContext = null;
+    this.closing = false;
     super.disconnectedCallback();
   }
   static styles = [
