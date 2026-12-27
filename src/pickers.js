@@ -40,15 +40,6 @@ const pickerStyles = css`
     z-index: 10;
     box-shadow: none;
   }
-  .entry {
-    display: flex;
-    align-items: end;
-    gap: 8px;
-  }
-  .entry > label {
-    flex: 1;
-  }
-  .launch,
   .icon {
     border: 0;
     border-radius: 50%;
@@ -219,23 +210,20 @@ const pickerStyles = css`
   }
 `;
 
-const dateFieldStyles = css`
+const pickerFieldStyles = css`
   :host {
     min-width: 0;
     width: 312px;
     max-width: 100%;
   }
-  :host([range]) {
-    width: 360px;
-  }
-  .date-field {
+  .picker-field {
     width: 100%;
     --md-outlined-text-field-container-shape: 4px;
     --md-outlined-text-field-trailing-icon-color: var(
       --md-sys-color-on-surface-variant
     );
   }
-  .date-field.active {
+  .picker-field.active {
     --md-outlined-text-field-outline-color: var(--md-sys-color-primary);
     --md-outlined-text-field-hover-outline-color: var(--md-sys-color-primary);
     --md-outlined-text-field-outline-width: 2px;
@@ -252,6 +240,12 @@ const dateFieldStyles = css`
       var(--md-sys-color-on-surface-variant, #49454f) 12%,
       transparent
     );
+  }
+`;
+
+const dateFieldStyles = css`
+  :host([range]) {
+    width: 360px;
   }
   .visually-hidden {
     position: absolute;
@@ -436,7 +430,7 @@ class M3Picker extends M3Input {
     draft: { state: true },
     error: { state: true },
   };
-  static styles = [M3Input.styles, pickerStyles];
+  static styles = [M3Input.styles, pickerStyles, pickerFieldStyles];
   constructor() {
     super();
     this.variant = "input";
@@ -491,20 +485,42 @@ class M3Picker extends M3Input {
     } else if (dialog?.open && !this.open) dialog.close();
     if (this.inline && changed.has("value") && !this.open) this.resetDraft();
   }
-  renderField() {
-    return html`<div class="entry">
-      ${super.render()}<button
-        class="launch"
-        type="button"
+  focus(options) {
+    this.renderRoot?.querySelector(".picker-field")?.focus(options);
+  }
+  renderPickerField(value, format, error = "") {
+    return html`<md-outlined-text-field
+      class="picker-field ${this.open ? "active" : ""}"
+      label=${this.label || this.inputType}
+      .value=${live(value)}
+      placeholder=${this.placeholder || format}
+      supporting-text=${format}
+      error-text=${error}
+      ?error=${Boolean(error)}
+      ?disabled=${this.disabled || this.formDisabled}
+      ?required=${this.required}
+      autocomplete="off"
+      @input=${this.onInput}
+      @change=${this.onChange}
+      @keydown=${(event) => {
+        if (event.key === "ArrowDown" && event.altKey) {
+          event.preventDefault();
+          this.show();
+        }
+      }}
+    >
+      <md-icon-button
+        slot="trailing-icon"
+        class="launch-icon ${this.open ? "open" : ""}"
         aria-label=${`Open ${this.label || this.inputType} picker`}
+        aria-haspopup="dialog"
+        aria-expanded=${String(this.open)}
         ?disabled=${this.disabled || this.formDisabled}
-        @click=${this.show}
+        @click=${() => (this.open ? this.close() : this.show())}
       >
-        <m3-icon
-          name=${this.inputType === "date" ? "calendar_month" : "schedule"}
-        ></m3-icon>
-      </button>
-    </div>`;
+        <m3-icon name=${this.inputType === "date" ? "calendar_today" : "schedule"}></m3-icon>
+      </md-icon-button>
+    </md-outlined-text-field>`;
   }
   render() {
     if (this.open) this.hasOpened = true;
@@ -567,10 +583,7 @@ export class M3DatePicker extends M3Picker {
     }
     if (changed.has("open") && !this.open) this.dockedView = "days";
   }
-  focus(options) {
-    this.renderRoot?.querySelector(".date-field")?.focus(options);
-  }
-  onFieldInput(event) {
+  onInput(event) {
     const text = event.target.value;
     this.fieldText = text;
     this.fieldError = "";
@@ -600,7 +613,7 @@ export class M3DatePicker extends M3Picker {
       this.typing = false;
     });
   }
-  onFieldChange() {
+  onChange() {
     const { placeholder } = this.datePattern;
     const text = this.fieldText.trim();
     const parts = this.range ? text.split(/\s+[–-]\s+/) : [text];
@@ -618,38 +631,7 @@ export class M3DatePicker extends M3Picker {
   renderField() {
     const { placeholder } = this.datePattern;
     const format = this.range ? `${placeholder} – ${placeholder}` : placeholder;
-    return html`<md-outlined-text-field
-      class="date-field ${this.open ? "active" : ""}"
-      label=${this.label || "Date"}
-      .value=${live(this.fieldText)}
-      placeholder=${this.placeholder || format}
-      supporting-text=${format}
-      error-text=${this.fieldError}
-      ?error=${Boolean(this.fieldError)}
-      ?disabled=${this.disabled || this.formDisabled}
-      ?required=${this.required}
-      autocomplete="off"
-      @input=${this.onFieldInput}
-      @change=${this.onFieldChange}
-      @keydown=${(event) => {
-        if (event.key === "ArrowDown" && event.altKey) {
-          event.preventDefault();
-          this.show();
-        }
-      }}
-    >
-      <md-icon-button
-        slot="trailing-icon"
-        class="launch-icon ${this.open ? "open" : ""}"
-        aria-label=${`Open ${this.label || "date"} picker`}
-        aria-haspopup="dialog"
-        aria-expanded=${String(this.open)}
-        ?disabled=${this.disabled || this.formDisabled}
-        @click=${() => (this.open ? this.close() : this.show())}
-      >
-        <m3-icon name="calendar_today"></m3-icon>
-      </md-icon-button>
-    </md-outlined-text-field>`;
+    return this.renderPickerField(this.fieldText, format, this.fieldError);
   }
   resetDraft() {
     super.resetDraft();
@@ -667,7 +649,7 @@ export class M3DatePicker extends M3Picker {
     );
   }
   syncForm() {
-    const field = this.renderRoot.querySelector(".date-field");
+    const field = this.renderRoot.querySelector(".picker-field");
     if (!field) return;
     if (this.disabled || this.formDisabled) {
       this.internals.setFormValue(null);
@@ -1213,6 +1195,7 @@ export class M3TimePicker extends M3Picker {
     css`@layer m3e.tokens, m3e.base, m3e.components;`,
     M3Input.styles.map((style) => css`@layer m3e.base { ${style} }`),
     pickerStyles,
+    pickerFieldStyles,
     unsafeCSS(timePickerStyles),
     css`
       :host {
@@ -1298,16 +1281,22 @@ export class M3TimePicker extends M3Picker {
       (!this.max || value <= this.max)
     );
   }
+  renderField() {
+    return this.renderPickerField(this.value, "HH:MM");
+  }
   syncForm() {
-    super.syncForm();
-    const input = this.renderRoot.querySelector("input");
-    if (!input || this.disabled || this.formDisabled) return;
-    if (this.value && !this.validTime(this.value))
+    const field = this.renderRoot.querySelector(".picker-field");
+    if (!field) return;
+    const disabled = this.disabled || this.formDisabled;
+    this.internals.setFormValue(disabled ? null : this.value);
+    if (disabled) this.internals.setValidity({});
+    else if (this.value && !this.validTime(this.value))
       this.internals.setValidity(
         { customError: true },
         "Enter a time as HH:MM.",
-        input,
+        field,
       );
+    else this.internals.setValidity(field.validity, field.validationMessage, field);
   }
   resetDraft() {
     super.resetDraft();

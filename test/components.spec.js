@@ -189,6 +189,48 @@ test("Expressive buttons toggle, scroll field steps and search view submits", as
   await expect(page.locator("m3-search-view")).not.toHaveAttribute("open", "");
 });
 
+test("time field supports keyboard entry, validation and the trailing clock", async ({ page }) => {
+  await page.goto("/components/time-pickers");
+  const picker = page.locator('m3-time-picker[label="Time"]');
+  const field = picker.locator("md-outlined-text-field");
+  const clock = field.locator('md-icon-button[slot="trailing-icon"]');
+  const input = field.locator("input");
+  await input.fill("25:30");
+  await expect.poll(() => picker.evaluate(el => el.checkValidity())).toBe(false);
+  await input.fill("14:15");
+  await expect(picker).toHaveJSProperty("value", "14:15");
+  await expect.poll(() => picker.evaluate(el => el.checkValidity())).toBe(true);
+  await input.press("Alt+ArrowDown");
+  await expect(picker.locator("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(clock).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(picker.locator("dialog")).toBeVisible();
+  await picker.getByRole("button", { name: "Cancel" }).click();
+  await expect(clock).toBeFocused();
+  await expect(input).toHaveValue("14:15");
+  await picker.evaluate(el => { el.disabled = true; });
+  await expect(clock).toHaveJSProperty("disabled", true);
+});
+
+test.describe("touch time fields", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("the clock opens each picker from inside its field", async ({ page }) => {
+    await page.goto("/components/time-pickers");
+    for (const picker of await page.locator("m3-time-picker").all()) {
+      const field = picker.locator("md-outlined-text-field");
+      const clock = field.locator('md-icon-button[slot="trailing-icon"]');
+      await clock.tap();
+      await expect(picker.locator("dialog")).toBeVisible();
+      await picker.getByRole("button", { name: "OK", exact: true }).tap();
+      await expect(picker.locator("dialog")).toBeHidden();
+      await expect(field.locator("input")).toHaveValue(await picker.evaluate(el => el.value));
+    }
+  });
+});
+
 test("date range calendar, time dial, side sheet and modal rail are interactive", async ({
   page,
 }) => {
