@@ -456,6 +456,23 @@ test("connected icon groups keep the intrinsic button size and two-pixel spacing
   ).toEqual([2, 2]);
 });
 
+test("time dialogs preserve Expressive typography and fit narrow viewports", async ({ page }) => {
+  await page.setViewportSize({ width: 1031, height: 828 });
+  await page.goto("/components/time-pickers");
+  const picker = page.locator('m3-time-picker[label="Horizontal"]');
+  await picker.getByRole("button", { name: "Open Horizontal picker" }).click();
+  const dialog = picker.locator("dialog");
+  const dial = dialog.locator("m3e-time-picker");
+  await expect(dial).toHaveAttribute("layout", "horizontal");
+  await page.setViewportSize({ width: 320, height: 828 });
+  await expect(dial).toHaveAttribute("layout", "vertical");
+  await expect(dialog.locator(".m3e-time-picker__selector").first()).toHaveCSS("font-size", "57px");
+  await expect.poll(() => dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  await dialog.getByRole("button", { name: "Toggle input picker" }).click();
+  await expect(dialog.locator(".m3e-time-input__input").first()).toHaveCSS("font-size", "57px");
+  await expect.poll(() => dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+});
+
 test("reference time picker labels are positioned inside the clock dial", async ({
   page,
 }) => {

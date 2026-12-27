@@ -1098,15 +1098,14 @@ document.addEventListener("click", (event) => {
 
 window.addEventListener("popstate", route);
 window.matchMedia("(max-width: 960px)").addEventListener("change", () => {
-  if (!isCompactNav()) mobileNavOpen = false;
-  if (currentPath() === "/inbox") {
-    const frame = document.querySelector(".site-frame");
-    frame.classList.remove("mobile-nav-open");
-    frame.classList.toggle("list-open", !isCompactNav() && Boolean(openSection));
-    document.getElementById("nav").classList.toggle("open", !isCompactNav() && Boolean(openSection));
-    return;
-  }
-  route();
+  // Preserve open pickers and in-progress edits when the navigation changes.
+  mobileNavOpen = false;
+  const showList = !isCompactNav() && Boolean(openSection);
+  const frame = document.querySelector(".site-frame");
+  frame.classList.remove("mobile-nav-open");
+  frame.classList.toggle("list-open", showList);
+  document.getElementById("nav").classList.toggle("open", showList);
+  document.getElementById("nav-toggle").setAttribute("aria-expanded", "false");
 });
 route();
 

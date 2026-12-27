@@ -1205,17 +1205,18 @@ export class M3TimePicker extends M3Picker {
     period: { state: true },
     selecting: { state: true },
     mode: { state: true },
+    wideViewport: { state: true },
   };
   static styles = [
-    M3Picker.styles,
+    // Keep the input reset below the reference styles so the dial and keyboard
+    // controls retain their own typography, colors and dimensions.
+    css`@layer m3e.tokens, m3e.base, m3e.components;`,
+    M3Input.styles.map((style) => css`@layer m3e.base { ${style} }`),
+    pickerStyles,
     unsafeCSS(timePickerStyles),
     css`
-      @layer m3e.tokens, m3e.base, m3e.components;
       :host {
         --m3-time-picker-width: 304px;
-      }
-      :host([orientation="horizontal"]) {
-        --m3-time-picker-width: 572px;
       }
       dialog {
         width: min(var(--m3-time-picker-width), calc(100vw - 24px));
@@ -1226,8 +1227,19 @@ export class M3TimePicker extends M3Picker {
         );
         padding: 12px;
       }
-      :host([orientation="horizontal"]) dialog {
-        min-height: min(376px, calc(100dvh - 24px));
+      dialog:has(m3e-time-input, m3e-time-scroll) {
+        min-height: 0;
+        width: min(304px, calc(100vw - 24px));
+      }
+      dialog:has(m3e-time-picker[layout="horizontal"]) {
+        --m3-time-picker-width: 572px;
+        min-height: 0;
+      }
+      @media (max-width: 327px) {
+        dialog {
+          --m3e-comp-time-picker-vibrant-time-field-width: 88px;
+          --m3e-comp-time-picker-scroll-field-width: 88px;
+        }
       }
       .panel {
         max-width: none;
@@ -1262,6 +1274,19 @@ export class M3TimePicker extends M3Picker {
     this.period = "AM";
     this.selecting = "hour";
     this.mode = "dial";
+    this.updateViewport = () => {
+      this.wideViewport = this.viewport.matches;
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this.viewport = this.ownerDocument.defaultView.matchMedia("(min-width: 596px)");
+    this.updateViewport();
+    this.viewport.addEventListener("change", this.updateViewport);
+  }
+  disconnectedCallback() {
+    this.viewport.removeEventListener("change", this.updateViewport);
+    super.disconnectedCallback();
   }
   get inputType() {
     return "time";
@@ -1368,7 +1393,7 @@ export class M3TimePicker extends M3Picker {
             ></m3e-time-scroll>`
           : html`<m3e-time-picker
               vibrant
-              layout=${this.orientation === "horizontal"
+              layout=${this.orientation === "horizontal" && this.wideViewport
                 ? "horizontal"
                 : "vertical"}
               .hour=${hour}
