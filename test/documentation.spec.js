@@ -64,6 +64,27 @@ test("each documentation route renders its preview and stays within a mobile vie
   expect(overflow).toEqual([]);
 });
 
+test("mobile thumbnails retain the screen and controls across the 600px breakpoint", async ({ page }) => {
+  await page.goto("/components");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 600, 601, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const clipped = await page.locator(".component-card").evaluateAll(cards =>
+      cards.flatMap(card => {
+        const tile = card.querySelector(".component-thumbnail");
+        const screen = tile.querySelector(".thumb-screen, .thumb-date, .thumb-time, m3-keyboard");
+        if (!screen) return [];
+        const frame = tile.getBoundingClientRect();
+        const bounds = screen.getBoundingClientRect();
+        return bounds.width < 100 || bounds.top < frame.top - 1 || bounds.bottom > frame.bottom + 1
+          || bounds.left < frame.left - 1 || bounds.right > frame.right + 1
+          ? [card.dataset.component] : [];
+      }),
+    );
+    expect(clipped, `Clipped thumbnails at ${width}px`).toEqual([]);
+  }
+});
+
 test("the installation page has a working demo without a local install", async ({ page }) => {
   await page.goto("/get-started");
   await page.getByRole("button", { name: "Favorite", exact: true }).click();

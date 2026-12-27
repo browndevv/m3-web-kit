@@ -248,6 +248,10 @@ export class M3Keyboard extends LitElement {
         color: inherit;
         font-size: 12px;
       }
+      button m3-icon {
+        display: block;
+        margin: auto;
+      }
       button[data-wide] {
         flex: 1.6;
       }
@@ -301,10 +305,13 @@ export class M3Keyboard extends LitElement {
           (key) => html`<button
             type="button"
             ?data-wide=${key.length > 1}
+            aria-label=${key === "Backspace" ? key : nothing}
             aria-pressed=${key === "Shift" ? String(this.shift !== "off") : nothing}
             @click=${() => this.press(key)}
           >
-            ${key === "Shift" && this.shift === "locked" ? "Caps" : this.label(key)}
+            ${key === "Backspace"
+              ? html`<m3-icon name="backspace" size="18"></m3-icon>`
+              : key === "Shift" && this.shift === "locked" ? "Caps" : this.label(key)}
           </button>`,
         )}
       </div>`,

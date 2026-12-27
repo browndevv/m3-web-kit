@@ -22,11 +22,21 @@ test("documentation routes have no serious accessibility violations", async ({
   page,
 }) => {
   test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const failures = [];
   for (const route of routes) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(page.locator("main h1")).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      const selects = [...document.querySelectorAll("md-filled-select")];
+      await Promise.all(selects.map(select => select.updateComplete));
+      const fields = selects.map(select => select.shadowRoot.querySelector("md-filled-field"));
+      await Promise.all(fields.map(field => field.updateComplete));
+      await Promise.allSettled(fields.flatMap(field =>
+        field.shadowRoot.getAnimations({ subtree: true }).map(animation => animation.finished)
+      ));
+    });
     const results = await new AxeBuilder({ page })
       .exclude("m3-filled-text-field[disabled]")
       .exclude("m3-outlined-text-field[disabled]")

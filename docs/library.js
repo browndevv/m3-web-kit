@@ -608,7 +608,7 @@ export const pages = {
       },
       {
         title: "Docked date field",
-        html: `<div style="min-height:540px;display:flex;align-items:flex-start;justify-content:center"><m3-date-picker label="Date" variant="docked" value="2026-12-17"></m3-date-picker></div>`,
+        html: `<m3-date-picker label="Date" variant="docked" value="2026-12-17"></m3-date-picker>`,
       },
       {
         title: "Date range",
@@ -1088,7 +1088,7 @@ export const pages = {
     <span slot="start"><m3-icon name="inbox"></m3-icon></span>
     <span slot="headline">Inbox</span>
     <span slot="supporting-text">12 unread messages</span>
-    <md-badge slot="end" value="12"></md-badge>
+    <span slot="end" class="m3e-badge m3e-badge--large" aria-hidden="true">12</span>
   </m3-list-item>
   <m3-list-item type="button" value="starred">
     <span slot="start"><m3-icon name="bookmark"></m3-icon></span>
@@ -1869,7 +1869,7 @@ const extraExamples = {
       ]
         .map(
           ([width, horizontal]) =>
-            `<figure style="margin:0;max-width:100%;overflow-x:auto;display:grid;gap:4px"><m3-navigation-bar${horizontal} aria-label="${width}px navigation" style="width:${width}px">${[
+            `<figure class="nav-frame" style="--device-width:${width}px"><m3-navigation-bar${horizontal} aria-label="${width}px navigation" style="width:${width}px">${[
               ["Home", "home", true],
               ["Saved", "favorite"],
               ["Search", "search"],

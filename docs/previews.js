@@ -110,7 +110,7 @@ export const previewMarkup = {
     `<div class="thumb-menu m3e-card">${["edit", "content_copy", "delete"].map((n, i) => `<div>${icon(n, 18)}<span>${["Edit", "Duplicate", "Delete"][i]}</span></div>`).join("")}</div>`,
   ),
   "side-sheets": screen(
-    `<div class="thumb-screen-top">${icon("menu")} Workspace</div><div class="thumb-side"><strong>Details</strong>${icon("close", 16)}<m3-divider></m3-divider><small>Filters</small>${button("Apply")}</div>`,
+    `<div class="thumb-screen-top">${icon("menu")}</div><div class="thumb-side"><strong>Details</strong>${icon("close", 16)}<m3-divider></m3-divider><small>Filters</small>${button("Apply")}</div>`,
   ),
   badges: group(
     `<span class="m3e-badged-box">${icon("notifications", 32)}<span class="m3e-badge"></span></span><span class="m3e-badged-box">${icon("mail", 32)}<span class="m3e-badge m3e-badge--large">8</span></span>`,
@@ -132,7 +132,7 @@ export const previewMarkup = {
     `<div class="thumb-bar">${icon("menu")}<strong>Explore</strong>${icon("search")}</div>${image("garden")}`,
   ),
   "navigation-bar": screen(
-    `<div class="thumb-screen-top">${image("lake")}</div><m3e-short-navigation-bar layout="horizontal" selected="home" label="Preview">${navItems}</m3e-short-navigation-bar>`,
+    `<div class="thumb-screen-top">${image("lake")}</div><m3e-short-navigation-bar selected="home" label="Preview">${navItems}</m3e-short-navigation-bar>`,
     "thumb-navigation",
   ),
   "navigation-drawer": screen(
@@ -156,7 +156,7 @@ export const previewMarkup = {
     `<div class="thumb-dialog">${icon("info", 24)}<strong>Connection restored</strong>${button("Dismiss", "text")}</div>`,
   ),
   autocomplete: group(
-    '<m3-filled-text-field label="City" value="London"></m3-filled-text-field>',
+    '<div class="thumb-autocomplete"><m3-filled-text-field label="City" value="Lon"></m3-filled-text-field><div><span>London</span><span>Long Beach</span></div></div>',
   ),
   "data-table": group(
     "<m3-data-table><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Notes</td><td>3</td></tr><tr><td>Events</td><td>2</td></tr></tbody></table></m3-data-table>",
@@ -166,6 +166,6 @@ export const previewMarkup = {
     '<m3-avatar variant="monogram" monogram="A" label="Alex"></m3-avatar><m3-avatar variant="check" monogram="S" label="Sam"></m3-avatar>',
   ),
   keyboard: group(
-    '<m3-keyboard type="keypad" style="width:min(100%,220px)"></m3-keyboard>',
+    '<m3-keyboard type="keypad" style="width:220px"></m3-keyboard>',
   ),
 };

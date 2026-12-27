@@ -738,16 +738,21 @@ h3 {
   flex: 1;
 }
 .thumb-navigation {
-  padding: 4px;
+  padding: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
 }
 .thumb-navigation .thumb-screen-top {
-  height: 61px;
+  min-height: 0;
+  min-width: 0;
   overflow: hidden;
 }
+.thumb-navigation .sample-photo {
+  height: 100%;
+  border-radius: 0;
+}
 .thumb-navigation m3e-short-navigation-bar {
-  transform: scale(0.73);
-  transform-origin: left top;
-  width: 265px;
+  width: 100%;
   display: block;
 }
 .thumb-drawer {
@@ -779,13 +784,12 @@ h3 {
   height: 100%;
 }
 .thumb-rail m3e-wide-navigation-rail {
-  transform: scale(0.48);
-  transform-origin: top left;
+  zoom: 0.56;
   display: block;
-  width: 100px;
+  width: 96px;
 }
 .thumb-rail .thumb-drawer-body {
-  inset-inline-start: 54px;
+  inset-inline-start: 72px;
 }
 .thumb-tabs {
   background: var(--md-sys-color-surface);
@@ -799,6 +803,9 @@ h3 {
 .thumb-table m3-data-table {
   background: var(--md-sys-color-surface);
   width: 160px;
+}
+m3-data-table table {
+  display: table;
 }
 .thumb-table table {
   font-size: 10px;
@@ -1469,7 +1476,6 @@ footer.site {
   .component-thumbnail > .thumb-screen,
   .component-thumbnail > .thumbnail-surface {
     scale: 0.72;
-    width: auto;
     flex: none;
   }
   .component-card-body {
@@ -1607,6 +1613,9 @@ footer.site {
   height: 100px;
   border-radius: 16px;
 }
+.demo-rail .m3e-wide-navigation-rail__header {
+  align-self: center;
+}
 .demo-rail {
   display: flex;
   width: min(100%, 400px);
@@ -1632,6 +1641,21 @@ footer.site {
 .example-stage m3e-time-input,
 .example-stage m3e-time-scroll {
   max-width: 100%;
+}
+.example-stage .m3e-short-navigation-bar {
+  width: 100%;
+}
+.nav-frame {
+  container-type: inline-size;
+  width: min(100%, var(--device-width));
+  margin: 0;
+  overflow-x: auto;
+}
+.nav-frame m3-navigation-bar {
+  zoom: min(1, tan(atan2(100cqi, var(--device-width))));
+}
+.nav-frame figcaption {
+  padding-top: 4px;
 }
 .example-stage m3e-short-navigation-bar,
 .example-stage m3e-tabs {
@@ -1831,6 +1855,21 @@ footer.site {
   gap: 10px;
   align-items: center;
 }
+.thumb-autocomplete {
+  width: min(210px, 100%);
+  background: var(--md-sys-color-surface-container-low);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.thumb-autocomplete m3-filled-text-field {
+  width: 100%;
+}
+.thumb-autocomplete span {
+  display: block;
+  padding: 6px 16px;
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface);
+}
 .thumb-slider .m3e-slider {
   width: 100%;
   min-width: 0;
@@ -1867,8 +1906,15 @@ footer.site {
   white-space: nowrap;
   flex: none;
 }
-.component-card[data-component="sliders"] .component-thumbnail {
-  background: var(--md-sys-color-surface-container-high);
+.component-card[data-component="sliders"] .component-thumbnail,
+.component-page[data-slug="sliders"] .component-thumbnail {
+  background: var(--md-sys-color-surface-container-lowest);
+}
+.component-thumbnail .m3e-slider__inactive-start,
+.component-thumbnail .m3e-slider__inactive-end,
+.example-stage .m3e-slider__inactive-start,
+.example-stage .m3e-slider__inactive-end {
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
 }
 
 /* Showcase screens keep controls at their actual device-independent dimensions. */
@@ -1898,10 +1944,12 @@ footer.site {
   height: 150px;
 }
 .thumb-date {
-  transform: scale(0.43);
+  transform: none;
+  zoom: 0.34;
 }
 .thumb-time {
-  transform: scale(0.45);
+  transform: none;
+  zoom: 0.4;
 }
 .thumb-wheel m3-scroll-field {
   transform: scale(0.72);
@@ -1947,11 +1995,45 @@ footer.site {
 .example-stage > .row {
   gap: 8px;
 }
+.component-thumbnail m3-keyboard {
+  flex: none;
+  zoom: 0.78;
+}
+.component-thumbnail .thumb-rail {
+  height: 164px;
+}
+.component-thumbnail .thumb-screen {
+  flex: none;
+  max-width: 100%;
+}
+.component-thumbnail .thumb-group {
+  max-width: 100%;
+}
 .example-stage:has(m3e-date-picker),
 .example-stage:has(m3e-time-picker),
 .example-stage:has(m3e-date-range-picker) {
   min-height: 260px;
   padding: 24px 12px;
+}
+@media (max-width: 359px) {
+  .example-stage:has(m3e-time-picker, m3e-docked-date-picker) {
+    padding-inline: 0;
+  }
+  .example-stage m3e-time-picker {
+    min-width: 0;
+    zoom: 0.9;
+  }
+  .example-stage m3e-docked-date-picker {
+    max-width: 100%;
+    min-width: 0;
+    zoom: 0.9;
+  }
+  .example-stage .compact-stack:has(m3e-button-group) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .example-stage :is(m3-button-group, m3e-button-group):not([overflow]) {
+    zoom: 0.75;
+  }
 }
 @media (max-width: 419px) {
   .example-stage:has(m3e-date-picker),
@@ -1960,6 +2042,10 @@ footer.site {
   }
   .example-stage :is(m3e-date-picker, m3e-date-range-picker) {
     --m3e-comp-date-picker-cell-size: 44px;
+  }
+  .example-stage m3e-date-range-picker .m3e-date-picker__headline {
+    font-size: 16px;
+    line-height: 24px;
   }
   .example-stage .m3e-date-picker {
     min-inline-size: 0;
@@ -2104,16 +2190,15 @@ html {
 .component-card .component-thumbnail > .thumb-group {
   zoom: 1.18;
 }
-.component-card .component-thumbnail > .thumb-screen {
-  zoom: 1.14;
+.component-card .component-thumbnail > .thumb-group:has(m3-keyboard, .thumb-date, .thumb-time, .thumb-autocomplete) {
+  zoom: 1;
 }
 .component-card .component-thumbnail > .thumbnail-surface {
   zoom: 1.15;
 }
 .component-page[data-slug="buttons"] .detail-thumbnail,
 .component-page[data-slug="buttons"] .spec-preview .component-thumbnail,
-.component-page[data-slug="icon-buttons"] .detail-thumbnail,
-.component-page[data-slug="sliders"] .detail-thumbnail {
+.component-page[data-slug="icon-buttons"] .detail-thumbnail {
   background: var(--md-sys-color-surface-container-high);
 }
 @media (max-width: 600px) {
