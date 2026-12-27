@@ -231,6 +231,48 @@ test.describe("touch time fields", () => {
   });
 });
 
+test("date input and calendar modes preserve localized selections and reject invalid dates", async ({ page }) => {
+  await page.goto("/components/date-pickers");
+  const picker = page.locator('m3-date-picker[variant="full-screen"]');
+  await picker.getByRole("button", { name: "Open Trip picker" }).click();
+  const dialog = picker.locator("dialog");
+  await dialog.getByRole("button", { name: "Text input mode" }).click();
+  const start = dialog.getByLabel("Start date");
+  const end = dialog.getByLabel("End date");
+  await expect(start).toHaveValue("12/23/2026");
+  await end.fill("02/30/2027");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await start.fill("12/30/2026");
+  await end.fill("01/02/2027");
+  await dialog.getByRole("button", { name: "Calendar mode" }).click();
+  await expect(dialog.locator('[data-date="2026-12-30"]')).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("button", { name: "Next month" }).click();
+  await expect(dialog.locator('[data-date="2027-01-02"]')).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await expect(picker).toHaveJSProperty("value", "2026-12-30");
+  await expect(picker).toHaveJSProperty("endValue", "2027-01-02");
+});
+
+test("docked pickers and range fields fit small screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/components/date-pickers");
+  for (const picker of await page.locator('m3-date-picker[variant="docked"]').all()) {
+    await picker.locator(".launch-icon").click();
+    await expect(picker.locator("dialog")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.keyboard.press("Escape");
+    await expect(picker.locator("dialog")).toBeHidden();
+  }
+  const range = page.locator("m3e-date-range-picker");
+  await range.locator(".m3e-date-picker__mode-toggle").click();
+  await expect(range.locator("input")).toHaveCount(2);
+  await expect(range.locator("input").last()).toHaveValue("12/28/2026");
+  await page.locator("m3e-docked-date-picker").getByRole("button", { name: "Select date" }).click();
+  await expect(page.locator(".m3e-date-picker--docked")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test("date range calendar, time dial, side sheet and modal rail are interactive", async ({
   page,
 }) => {

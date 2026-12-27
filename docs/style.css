@@ -2015,7 +2015,29 @@ footer.site {
   min-height: 260px;
   padding: 24px 12px;
 }
+.example:has(m3e-docked-date-picker .m3e-date-picker--docked:not([hidden])) {
+  z-index: 10;
+}
+.example-stage .m3e-docked-date-picker > .m3e-date-picker--docked {
+  inset-inline-start: auto;
+  left: 50%;
+  translate: -50% 0;
+  width: min(360px, calc(100vw - 32px));
+  max-inline-size: none;
+}
+.example-stage .m3e-date-picker__docked-nav {
+  padding-inline: 0;
+}
+.example-stage .m3e-date-picker__docked-nav .m3e-date-picker__menu-button {
+  padding-inline: 2px;
+}
 @media (max-width: 359px) {
+  .site-app-bar .brand {
+    font-size: 14px;
+  }
+  .site-app-bar .logo {
+    display: none;
+  }
   .example-stage:has(m3e-time-picker, m3e-docked-date-picker) {
     padding-inline: 0;
   }
@@ -2027,6 +2049,13 @@ footer.site {
     max-width: 100%;
     min-width: 0;
     zoom: 0.9;
+  }
+  .example-stage .m3e-date-picker--docked {
+    --m3e-comp-date-picker-cell-size: 40px;
+    --m3e-comp-date-picker-docked-date-container-size: 40px;
+  }
+  .example-stage .m3e-date-picker__docked-nav .m3e-icon-button {
+    width: 32px;
   }
   .example-stage .compact-stack:has(m3e-button-group) {
     grid-template-columns: minmax(0, 1fr);
@@ -2044,8 +2073,17 @@ footer.site {
     --m3e-comp-date-picker-cell-size: 44px;
   }
   .example-stage m3e-date-range-picker .m3e-date-picker__headline {
-    font-size: 16px;
+    font-size: clamp(14px, 4vw, 16px);
     line-height: 24px;
+    padding-inline: 12px 4px;
+    gap: 4px;
+  }
+  .example-stage m3e-date-range-picker .m3e-date-picker__input {
+    padding-inline: 8px;
+    flex-wrap: wrap;
+  }
+  .example-stage m3e-date-range-picker .m3e-date-picker__input > .m3e-text-field {
+    min-inline-size: 135px;
   }
   .example-stage .m3e-date-picker {
     min-inline-size: 0;

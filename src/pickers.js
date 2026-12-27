@@ -1,5 +1,5 @@
 import "./icon.js";
-import { html, css, unsafeCSS } from "lit";
+import { html, css, unsafeCSS, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import "@kyralabs/m3e-elements/time-picker.js";
 import "@kyralabs/m3e-elements/time-scroll.js";
@@ -25,8 +25,8 @@ const pickerStyles = css`
     position: relative;
   }
   :host([variant="full-screen"]) dialog {
-    width: min(360px, 100vw);
-    height: min(696px, 100dvh);
+    width: 100vw;
+    height: 100dvh;
     max-width: 100vw;
     max-height: 100dvh;
     margin: 0;
@@ -178,11 +178,7 @@ const pickerStyles = css`
   .day.in-range {
     background: var(--md-sys-color-secondary-container, #e8def8);
     color: var(--md-sys-color-on-secondary-container, #1d192b);
-    border-radius: 8px;
-  }
-  .day {
-    min-width: 48px;
-    min-height: 48px;
+    border-radius: 0;
   }
   .day.today {
     outline: 1px solid var(--md-sys-color-primary, #6750a4);
@@ -256,9 +252,9 @@ const dateFieldStyles = css`
     white-space: nowrap;
   }
   :host([variant="docked"]) dialog {
-    inset: calc(100% + 2px) auto auto 0;
-    width: 360px;
-    max-width: calc(100vw - 16px);
+    inset: calc(100% + 2px) auto auto 50%;
+    translate: -50% 0;
+    width: min(360px, calc(100vw - 24px));
     max-height: none;
     padding: 0;
     overflow: visible;
@@ -282,11 +278,13 @@ const dateFieldStyles = css`
   .docked-control {
     display: flex;
     align-items: center;
+    min-width: 0;
   }
   .docked-control.hidden {
     visibility: hidden;
   }
   .docked-control md-icon-button {
+    flex-shrink: 0;
     color: var(--md-sys-color-on-surface-variant, #49454f);
     --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
   }
@@ -340,7 +338,7 @@ const dateFieldStyles = css`
     color: var(--md-sys-color-on-surface, #1d1b20);
   }
   .docked .day {
-    width: 40px;
+    width: min(40px, 100%);
     height: 40px;
     min-width: 0;
     min-height: 0;
@@ -376,6 +374,71 @@ const dateFieldStyles = css`
   .docked .day:disabled {
     opacity: 0.38;
     cursor: default;
+  }
+  .panel {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+  .grid {
+    gap: 0;
+  }
+  .day {
+    position: relative;
+    isolation: isolate;
+    min-height: 40px;
+    font-size: var(--md-sys-typescale-body-large-size, 16px);
+  }
+  .day[data-range-edge]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 50% 0;
+    background: var(--md-sys-color-secondary-container);
+    z-index: -2;
+  }
+  .day[data-range-edge="end"]::before {
+    inset-inline: 0 50%;
+  }
+  .day[data-range-edge]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--md-sys-color-primary);
+    z-index: -1;
+  }
+  .docked .day[data-range-edge]::before {
+    inset-inline-end: -4px;
+  }
+  .docked .day[data-range-edge="end"]::before {
+    inset-inline: -4px 50%;
+  }
+  :host([range]) .headline {
+    font-size: var(--md-sys-typescale-title-large-size, 22px);
+    line-height: 28px;
+  }
+  .bar {
+    gap: 0;
+  }
+  .month {
+    min-width: 0;
+  }
+  .picker-input {
+    margin-block: 4px 12px;
+  }
+  @media (max-width: 359px) {
+    .month {
+      font-size: 14px;
+    }
+    .docked-control md-icon-button {
+      width: 32px;
+    }
+    .docked-menu {
+      padding-inline: 2px;
+    }
+    .docked .grid {
+      padding-inline: 4px;
+    }
   }
   .docked-list {
     position: relative;
@@ -644,6 +707,7 @@ export class M3DatePicker extends M3Picker {
   validDate(value) {
     return (
       /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      dateKey(parseDate(value)) === value &&
       (!this.min || value >= this.min) &&
       (!this.max || value <= this.max)
     );
@@ -759,6 +823,9 @@ export class M3DatePicker extends M3Picker {
     }).format(parseDate(value));
   }
   parseText(text) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      return dateKey(parseDate(text)) === text ? text : null;
+    }
     const numbers = text.match(/\d+/g);
     if (!numbers || numbers.length !== 3) return null;
     const parts = {};
@@ -779,6 +846,31 @@ export class M3DatePicker extends M3Picker {
     if (!this.range) return this.formatDate(this.value);
     if (!this.value && !this.endValue) return "";
     return `${this.formatDate(this.value)} – ${this.formatDate(this.endValue)}`;
+  }
+  formatHeadline(value) {
+    if (!this.validDate(value)) return "";
+    return new Intl.DateTimeFormat(this.locale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(parseDate(value));
+  }
+  renderDateInput(label, property) {
+    const value = this[property];
+    const display = this.validDate(value) ? this.formatDate(value) : value;
+    return html`<label>${label}<input
+      class="picker-input"
+      type="text"
+      placeholder=${this.datePattern.placeholder}
+      autocomplete="off"
+      spellcheck="false"
+      .value=${live(display)}
+      @input=${(event) => {
+        const text = event.target.value;
+        this[property] = this.parseText(text) || text;
+        this.error = "";
+      }}
+    /></label>`;
   }
   renderCalendar() {
     const y = this.month.getFullYear(),
@@ -803,8 +895,8 @@ export class M3DatePicker extends M3Picker {
             { length: 12 },
             (_, index) =>
               html`<option value=${index} ?selected=${index === m}>
-                ${new Date(2026, index, 1).toLocaleDateString(undefined, {
-                  month: "long",
+                ${new Date(2026, index, 1).toLocaleDateString(this.locale, {
+                  month: "short",
                 })}
               </option>`,
           )}
@@ -868,7 +960,7 @@ export class M3DatePicker extends M3Picker {
           const delta = this.touchX - event.changedTouches[0].clientX;
           if (Math.abs(delta) > 40) this.moveMonth(Math.sign(delta));
         }}
-        aria-label=${first.toLocaleDateString(undefined, {
+        aria-label=${first.toLocaleDateString(this.locale, {
           month: "long",
           year: "numeric",
         })}
@@ -886,9 +978,14 @@ export class M3DatePicker extends M3Picker {
             const date = new Date(y, m, index - startOffset + 1, 12),
               key = dateKey(date);
             const outside = date.getMonth() !== m;
+            const hasRange = this.range && this.draft && this.draftEnd && this.draft < this.draftEnd;
+            let edge = nothing;
+            if (hasRange && key === this.draft && index % 7 !== 6) edge = "start";
+            if (hasRange && key === this.draftEnd && index % 7 !== 0) edge = "end";
             return html`<button
               type="button"
               data-date=${key}
+              data-range-edge=${edge}
               class="day ${outside ? "outside" : ""} ${key === today
                 ? "today"
                 : ""} ${this.range &&
@@ -898,7 +995,7 @@ export class M3DatePicker extends M3Picker {
               key < this.draftEnd
                 ? "in-range"
                 : ""}"
-              aria-label=${date.toLocaleDateString(undefined, {
+              aria-label=${date.toLocaleDateString(this.locale, {
                 dateStyle: "full",
               })}
               aria-current=${key === today ? "date" : "false"}
@@ -964,7 +1061,10 @@ export class M3DatePicker extends M3Picker {
   updated(changed) {
     super.updated(changed);
     if (this.variant !== "docked" || !this.open) return;
-    if (changed.has("open"))
+    if (changed.has("open")) {
+      const dialog = this.renderRoot.querySelector("dialog");
+      if (dialog.getBoundingClientRect().bottom > window.innerHeight)
+        dialog.scrollIntoView({ block: "nearest" });
       requestAnimationFrame(() =>
         (
           this.renderRoot.querySelector('.docked .day[aria-pressed="true"]') ||
@@ -972,6 +1072,7 @@ export class M3DatePicker extends M3Picker {
           this.renderRoot.querySelector(".docked .day:not(.outside)")
         )?.focus({ preventScroll: true }),
       );
+    }
     if (changed.has("dockedView") && this.dockedView !== "days") {
       const list = this.renderRoot.querySelector(".docked-list");
       const selected = list?.querySelector('[aria-selected="true"]');
@@ -1114,7 +1215,9 @@ export class M3DatePicker extends M3Picker {
           </button>`
         : ""}
       <div class="bar">
-        <span>${this.range ? "Select dates" : "Select date"}</span
+        <span>${this.calendarInputMode
+          ? this.range ? "Enter dates" : "Enter date"
+          : this.range ? "Select dates" : "Select date"}</span
         ><button
           type="button"
           class="icon"
@@ -1123,7 +1226,7 @@ export class M3DatePicker extends M3Picker {
             : "Text input mode"}
           @click=${() => {
             this.calendarInputMode = !this.calendarInputMode;
-            if (this.draft) this.month = parseDate(this.draft);
+            if (this.validDate(this.draft)) this.month = parseDate(this.draft);
           }}
         >
           <m3-icon
@@ -1132,31 +1235,13 @@ export class M3DatePicker extends M3Picker {
         </button>
       </div>
       <div class="headline">
-        ${this.draft || "Select a date"}${this.range
-          ? ` – ${this.draftEnd || "End date"}`
+        ${this.formatHeadline(this.draft) || (this.range ? "Start date" : "Select a date")}${this.range
+          ? ` – ${this.formatHeadline(this.draftEnd) || "End date"}`
           : ""}
       </div>
       ${this.calendarInputMode
-        ? html`<label
-              >Start date<input
-                class="picker-input"
-                type="text"
-                placeholder="YYYY-MM-DD"
-                autocomplete="off"
-                spellcheck="false"
-                .value=${this.draft}
-                @input=${(event) => (this.draft = event.target.value)} /></label
-            >${this.range
-              ? html`<label
-                  >End date<input
-                    class="picker-input"
-                    type="text"
-                    placeholder="YYYY-MM-DD"
-                    autocomplete="off"
-                    spellcheck="false"
-                    .value=${this.draftEnd}
-                    @input=${(event) => (this.draftEnd = event.target.value)}
-                /></label>`
+        ? html`${this.renderDateInput(this.range ? "Start date" : "Date", "draft")}${this.range
+              ? this.renderDateInput("End date", "draftEnd")
               : ""}`
         : this.renderCalendar()}${this.error
         ? html`<p role="alert" class="error">${this.error}</p>`
