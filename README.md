@@ -8,20 +8,13 @@ The original `md-*` elements continue to expose their upstream APIs. The `m3-*` 
 
 ## Installation
 
-The project is in preview. Build the package from a checkout with Node.js 22.12+ or 24 and npm.
+Install the public preview in your application.
 
 ```sh
-git clone https://github.com/browndevv/m3-web-kit.git
-cd m3-web-kit
-npm ci
-npm pack
+npm install m3-web-kit@beta
 ```
 
-Install the resulting tarball from your application directory, adjusting the path to match your checkout.
-
-```sh
-npm install ../m3-web-kit/m3-web-kit-0.8.0.tgz
-```
+Import the components and theme in your application entry point.
 
 ```js
 import "m3-web-kit";

@@ -288,12 +288,7 @@ function renderGetStarted() {
     </div>
     <p>Toggle Favorite or select Save to show a snackbar. <a href="/components">Explore all components</a></p>
     <h2>Install</h2>
-    <pre><code>git clone https://github.com/browndevv/m3-web-kit.git
-cd m3-web-kit
-npm ci
-npm pack
-# From your application directory
-npm install ../m3-web-kit/m3-web-kit-0.8.0.tgz</code></pre>
+    <pre><code>npm install m3-web-kit@beta</code></pre>
     <h2>Import</h2>
     <pre><code>import "m3-web-kit";
 import "m3-web-kit/theme.css";</code></pre>
