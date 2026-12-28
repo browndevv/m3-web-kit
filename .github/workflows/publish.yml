@@ -1,0 +1,76 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check package and release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs'
+          const {name, version} = JSON.parse(readFileSync('package.json'))
+          if (name !== 'm3-web-kit') throw Error('Unexpected package name')
+          if (process.env.GITHUB_EVENT_NAME === 'release') {
+            if (process.env.RELEASE_TAG.replace(/^v/, '') !== version)
+              throw Error('Release tag must match package.json')
+            if (version.includes('-') && process.env.PRERELEASE !== 'true')
+              throw Error('Mark prerelease versions as prereleases on GitHub')
+          }
+          JS
+      - run: npm ci
+      - name: Use a unique version for dry runs
+        if: github.event_name == 'workflow_dispatch'
+        run: npm version "0.0.0-check.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --no-git-tag-version --ignore-scripts
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - run: git diff --exit-code -- src/generated
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/m3-web-kit-*.tgz
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+      - name: Publish release or validate a manual run
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          tag=latest
+          if [[ "$PRERELEASE" == true ]]; then tag=beta; fi
+          args=(--access public --tag "$tag")
+          if [[ "$GITHUB_EVENT_NAME" != release ]]; then args+=(--dry-run); fi
+          npm publish ./m3-web-kit-*.tgz "${args[@]}"

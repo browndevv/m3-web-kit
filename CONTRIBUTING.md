@@ -23,3 +23,8 @@ npm pack --dry-run
 The committed screenshot baselines are for Chromium on macOS. Run `npm test` there for the full suite. If an intentional visual change affects a baseline, inspect the image diff before running `npm run test:update-screenshots`. Include the relevant screenshots in your pull request.
 
 Keep local research data, design files, credentials and package archives out of commits. For native comparisons, follow the [AndroidX audit](NATIVE-ANDROID-AUDIT.md). Include the fixture name and source revision with any reported discrepancy.
+
+## Publishing releases
+
+Update the version in `package.json` and `package-lock.json` and merge the change before publishing a GitHub release. Use a matching tag such as `v0.9.0`. Mark preview releases as prereleases to publish to npm's `beta` tag. Regular releases publish to `latest`. Run **Publish to npm** manually for a dry run. The workflow uses npm trusted publishing for `browndevv/m3-web-kit` and `publish.yml`.
+
