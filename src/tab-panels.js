@@ -6,7 +6,7 @@ import { register } from "./shared.js";
 let nextId = 0;
 
 /** Keep Material Web tabs and their light-DOM panels in the same ARIA scope. */
-export class M3TabPanels extends HTMLElement {
+export class M3TabPanels extends (globalThis.HTMLElement ?? class {}) {
   connectedCallback() {
     this.style.display ||= "block";
     this.observer = new MutationObserver(() => this.sync());

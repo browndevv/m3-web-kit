@@ -6,6 +6,8 @@ export class M3Icon extends LitElement {
   grade: number;
   size?: number;
   opticalSize: number;
+  label: string;
+  flipRtl: boolean;
 }
 declare global {
   interface HTMLElementTagNameMap {

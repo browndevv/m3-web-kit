@@ -41,6 +41,25 @@ import "m3-web-kit/input";
 import "m3-web-kit/theme.css";
 ```
 
+## React and TypeScript
+
+Version 0.9.0 adds `m3-web-kit/react` for React 18 and 19. Import components by class name, including `M3Button`, `MdFilledButton` and `M3eDatePicker`. TypeScript infers props and event details. For refs, import the element type from `m3-web-kit`.
+
+```tsx
+import { useState } from "react";
+import { M3Button } from "m3-web-kit/react";
+import "m3-web-kit/theme.css";
+
+export function Favorite() {
+  const [selected, setSelected] = useState(false);
+  return (
+    <M3Button toggle selected={selected} onChange={event => setSelected(event.detail.selected)}>
+      Favorite
+    </M3Button>
+  );
+}
+```
+
 ## Run the documentation
 
 From the checkout, run `npm run dev` and open the local URL printed by Vite. Visit `/components` for live examples and `/reference` for the API mapping. Run `npm run build` to generate the static site in `dist/`. Configure your host to serve `index.html` for client-side routes.

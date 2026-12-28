@@ -42,6 +42,7 @@ export {
   roundedPolygonToPath,
 } from "material-shapes-ts";
 export class M3TopAppBar extends LitElement {
+  sticky: boolean;
   scrollBehavior: "pinned" | "enter-always" | "exit-until-collapsed";
   scrollTarget?: string;
   collapsed: boolean;
@@ -56,8 +57,12 @@ export class M3TopAppBar extends LitElement {
   centerTitle: boolean;
   scrolled: boolean;
 }
-export class M3BottomAppBar extends LitElement {}
+export class M3BottomAppBar extends LitElement {
+  sticky: boolean;
+}
 export class M3Toolbar extends LitElement {
+  docked: boolean;
+  floating: boolean;
   expanded: boolean;
   xr: boolean;
   scrollBehavior: "none" | "collapse" | "exit-always";
@@ -203,8 +208,9 @@ export class M3LoadingIndicator extends LitElement {
 }
 export type ButtonSize = "xs" | "s" | "m" | "l" | "xl";
 export class M3Button extends LitElement {
-  variant: string;
-  size: string;
+  previewState?: "hover" | "focus" | "pressed";
+  variant: "filled" | "tonal" | "outlined" | "elevated" | "text" | "standard" | "primary" | "secondary" | "tertiary" | "surface" | "primary-container" | "secondary-container" | "tertiary-container";
+  size: ButtonSize;
   shape: "round" | "square";
   toggle: boolean;
   selected: boolean;
@@ -305,7 +311,9 @@ export class M3ScrollField extends LitElement {
   select(value: string): void;
   changeBy(delta: number): void;
 }
-export class M3TextFieldGroup extends LitElement {}
+export class M3TextFieldGroup extends LitElement {
+  horizontal: boolean;
+}
 export class M3List extends MdList {
   selection: "none" | "single" | "multiple";
   segmented: boolean;
@@ -327,6 +335,7 @@ export class M3ListItem extends MdListItem {
   value: string;
 }
 export class M3Menu extends MdMenu {
+  vibrant: boolean;
   contextTarget: HTMLElement | null;
   bindContext(target: HTMLElement, button?: HTMLElement): () => void;
   showAt(x: number, y: number): void;
@@ -343,6 +352,7 @@ export class M3FilterChip extends MdFilterChip {
   dragged: boolean;
 }
 export class M3InputChip extends MdInputChip {
+  person: boolean;
   dragged: boolean;
 }
 export class M3AssistChip extends MdAssistChip {
@@ -352,14 +362,18 @@ export class M3SuggestionChip extends MdSuggestionChip {
   dragged: boolean;
 }
 export class M3NavigationBar extends MdNavigationBar {
+  adaptive: boolean;
+  horizontal: boolean;
   xr: boolean;
 }
-export class M3Dialog extends MdDialog {
+declare const DialogBase: new () => Omit<MdDialog, "type">;
+export class M3Dialog extends DialogBase {
   fullScreen: boolean;
   type: "basic" | "list" | "scrollable-list";
   xr: boolean;
 }
 export class M3FilledCard extends LitElement {
+  orientation: "horizontal" | "vertical";
   interactive: boolean;
   disabled: boolean;
 }

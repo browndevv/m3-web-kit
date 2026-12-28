@@ -19,6 +19,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run test:types
       - run: npm run build
       - run: git diff --exit-code -- src/generated
       - run: npm pack --dry-run --ignore-scripts
